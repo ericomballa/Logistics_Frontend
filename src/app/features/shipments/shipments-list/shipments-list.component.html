@@ -1,0 +1,205 @@
+<div class="shipments-container">
+  <div class="page-header">
+    <div>
+      <h1>📦 Gestion des Colis</h1>
+      <p>{{ filteredShipments().length }} colis trouvés</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="exportToCSV()">
+        📥 Exporter CSV
+      </button>
+      <button class="btn btn-primary" routerLink="/shipments/create">
+        + Nouveau Colis
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="filter-group">
+      <input 
+        #search
+        type="text" 
+        placeholder="🔍 Rechercher par numéro, expéditeur, destinataire..."
+        class="search-input"
+        (input)="onSearchChange($event)"
+        [value]="searchTerm()">
+    </div>
+
+    <div class="filter-group">
+      <select class="filter-select" (change)="onStatusChange($event)">
+        <option *ngFor="let option of statusOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <select class="filter-select" (change)="onOriginChange($event)">
+        <option *ngFor="let option of originOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div *ngIf="isLoading()" class="loader">
+      <div class="spinner"></div>
+      <p>Chargement des colis...</p>
+    </div>
+
+    <div *ngIf="!isLoading() && filteredShipments().length === 0" class="empty-state">
+      <p>Aucun colis trouvé avec ces critères</p>
+      <button class="btn btn-primary" routerLink="/shipments/create">
+        Créer le premier colis
+      </button>
+    </div>
+
+    <table *ngIf="!isLoading() && filteredShipments().length > 0" class="table">
+      <thead>
+        <tr>
+          <th>Numéro de suivi</th>
+          <th>Expéditeur</th>
+          <th>Destinataire</th>
+          <th>Route</th>
+          <th>Poids</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let shipment of getPaginatedShipments()">
+          <td>
+            <strong class="tracking-number">{{ shipment.trackingNumber }}</strong>
+          </td>
+          <td>{{ shipment.senderName }}</td>
+          <td>
+            <div>{{ shipment.receiverName }}</div>
+            <div class="text-muted">{{ shipment.receiverPhone }}</div>
+          </td>
+          <td>
+            <div class="route">
+              <span class="badge badge-secondary">{{ shipment.origin }}</span>
+              <span>→</span>
+              <span class="badge badge-secondary">{{ shipment.destination }}</span>
+            </div>
+          </td>
+          <td>{{ shipment.weight }} kg</td>
+          <td>
+            <span class="badge badge-{{ getStatusColor(shipment.status) }}">
+              {{ getStatusLabel(shipment.status) }}
+            </span>
+          </td>
+          <td>{{ formatDate(shipment.createdAt) }}</td>
+          <td>
+            <div class="action-buttons">
+              <button 
+                class="btn btn-sm btn-outline"
+                [routerLink]="['/shipments', shipment.id]"
+                title="Voir les détails">
+                👁️
+              </button>
+              <button 
+                class="btn btn-sm btn-outline"
+                (click)="openUpdateModal(shipment)"
+                title="Mettre à jour">
+                ✏️
+              </button>
+              <button 
+                class="btn btn-sm btn-outline"
+                (click)="deleteShipment(shipment)"
+                title="Supprimer">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages() > 1">
+      <button 
+        class="btn btn-sm btn-outline"
+        (click)="goToPage(currentPage() - 1)"
+        [disabled]="currentPage() === 1">
+        ← Précédent
+      </button>
+      
+      <span class="page-info">
+        Page {{ currentPage() }} sur {{ totalPages() }}
+      </span>
+      
+      <button 
+        class="btn btn-sm btn-outline"
+        (click)="goToPage(currentPage() + 1)"
+        [disabled]="currentPage() === totalPages()">
+        Suivant →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal-overlay" *ngIf="showUpdateModal()" (click)="closeUpdateModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>📝 Mettre à jour le statut</h2>
+      <button class="modal-close" (click)="closeUpdateModal()">✕</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedShipment()">
+      <div class="info-box">
+        <div class="info-row">
+          <span class="label">Numéro de suivi:</span>
+          <span class="value tracking-number">{{ selectedShipment()!.trackingNumber }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Destinataire:</span>
+          <span class="value">{{ selectedShipment()!.receiverName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Statut actuel:</span>
+          <span class="badge badge-{{ getStatusColor(selectedShipment()!.status) }}">
+            {{ getStatusLabel(selectedShipment()!.status) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="newStatus">Nouveau statut</label>
+        <select 
+          id="newStatus"
+          class="form-control"
+          [value]="selectedStatus()"
+          (change)="onStatusUpdateChange($event)">
+          <option *ngFor="let status of availableStatuses" [value]="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
+
+      <div class="status-preview" *ngIf="selectedStatus() !== selectedShipment()!.status">
+        <div class="preview-label">Aperçu du nouveau statut:</div>
+        <span class="badge badge-{{ getStatusColor(selectedStatus()) }} badge-lg">
+          {{ getStatusLabel(selectedStatus()) }}
+        </span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeUpdateModal()">
+        Annuler
+      </button>
+      <button 
+        class="btn btn-primary" 
+        (click)="updateShipmentStatus()"
+        [disabled]="selectedStatus() === selectedShipment()!.status">
+        💾 Enregistrer
+      </button>
+    </div>
+  </div>
+</div>

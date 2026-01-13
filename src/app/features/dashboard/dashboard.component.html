@@ -1,0 +1,101 @@
+<p>dashboard works!</p>
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>📊 Dashboard</h1>
+    <p>Vue d'ensemble de votre activité logistique</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">📦</div>
+      <div class="stat-content">
+        <div class="stat-label">Total Colis</div>
+        <div class="stat-value">{{ stats().totalShipments }}</div>
+        <div class="stat-change positive">↑ +12% ce mois</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon yellow">🚚</div>
+      <div class="stat-content">
+        <div class="stat-label">En Transit</div>
+        <div class="stat-value">{{ stats().inTransit }}</div>
+        <div class="stat-change positive">↑ +5% cette semaine</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-content">
+        <div class="stat-label">Livrés</div>
+        <div class="stat-value">{{ stats().delivered }}</div>
+        <div class="stat-change positive">↑ +18% ce mois</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">💰</div>
+      <div class="stat-content">
+        <div class="stat-label">Revenus</div>
+        <div class="stat-value">{{ formatCurrency(revenue()) }}</div>
+        <div class="stat-change positive">↑ +25% ce mois</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Shipments -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Colis Récents</h2>
+      <button class="btn btn-primary" routerLink="/shipments/create">
+        + Nouveau Colis
+      </button>
+    </div>
+
+    <div class="card-body">
+      <div *ngIf="isLoading()" class="loader">
+        <div class="spinner"></div>
+        <p>Chargement...</p>
+      </div>
+
+      <div *ngIf="!isLoading() && recentShipments().length === 0" class="empty-state">
+        <p>Aucun colis trouvé</p>
+      </div>
+
+      <table *ngIf="!isLoading() && recentShipments().length > 0" class="table">
+        <thead>
+          <tr>
+            <th>Numéro de suivi</th>
+            <th>Destinataire</th>
+            <th>Origine</th>
+            <th>Destination</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let shipment of recentShipments()">
+            <td><strong>{{ shipment.trackingNumber }}</strong></td>
+            <td>{{ shipment.receiverName }}</td>
+            <td>{{ shipment.origin }}</td>
+            <td>{{ shipment.destination }}</td>
+            <td>
+              <span class="badge badge-{{ getStatusColor(shipment.status) }}">
+                {{ getStatusLabel(shipment.status) }}
+              </span>
+            </td>
+            <td>{{ formatDate(shipment.createdAt) }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline" 
+                      [routerLink]="['/shipments', shipment.id]">
+                Voir
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

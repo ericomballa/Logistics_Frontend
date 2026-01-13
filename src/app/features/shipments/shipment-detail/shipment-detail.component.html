@@ -1,0 +1,145 @@
+<div class="shipment-detail-container" *ngIf="!isLoading() && shipment()">
+  <!-- Header -->
+  <div class="detail-header">
+    <div>
+      <div class="tracking-number">{{ shipment()!.trackingNumber }}</div>
+      <span class="badge badge-{{ getStatusColor(shipment()!.status) }}">
+        {{ getStatusLabel(shipment()!.status) }}
+      </span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="printShipment()">
+        🖨️ Imprimer
+      </button>
+      <button class="btn btn-danger" (click)="deleteShipment()">
+        🗑️ Supprimer
+      </button>
+      <button class="btn btn-primary" routerLink="/shipments">
+        ← Retour
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar">
+    <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button 
+      class="tab"
+      [class.active]="activeTab() === 'details'"
+      (click)="setActiveTab('details')">
+      📦 Détails
+    </button>
+    <button 
+      class="tab"
+      [class.active]="activeTab() === 'tracking'"
+      (click)="setActiveTab('tracking')">
+      📍 Suivi
+    </button>
+  </div>
+
+  <!-- Details Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'details'">
+    <div class="details-grid">
+      <div class="detail-card">
+        <h3>📤 Expéditeur</h3>
+        <div class="info-row">
+          <span class="label">Nom:</span>
+          <span class="value">{{ shipment()!.senderName }}</span>
+        </div>
+        <div class="info-row" *ngIf="shipment()!.senderPhone">
+          <span class="label">Téléphone:</span>
+          <span class="value">{{ shipment()!.senderPhone }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>📥 Destinataire</h3>
+        <div class="info-row">
+          <span class="label">Nom:</span>
+          <span class="value">{{ shipment()!.receiverName }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Téléphone:</span>
+          <span class="value">{{ shipment()!.receiverPhone }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Adresse:</span>
+          <span class="value">{{ shipment()!.receiverAddress }}</span>
+        </div>
+        <div class="info-row" *ngIf="shipment()!.receiverCity">
+          <span class="label">Ville:</span>
+          <span class="value">{{ shipment()!.receiverCity }}</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>🌍 Itinéraire</h3>
+        <div class="route-visual">
+          <div class="route-point">
+            <div class="point"></div>
+            <div>{{ shipment()!.origin }}</div>
+          </div>
+          <div class="route-line"></div>
+          <div class="route-point">
+            <div class="point"></div>
+            <div>{{ shipment()!.destination }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>📋 Informations</h3>
+        <div class="info-row">
+          <span class="label">Poids:</span>
+          <span class="value">{{ shipment()!.weight }} kg</span>
+        </div>
+        <div class="info-row" *ngIf="shipment()!.volume">
+          <span class="label">Volume:</span>
+          <span class="value">{{ shipment()!.volume }} m³</span>
+        </div>
+        <div class="info-row" *ngIf="shipment()!.declaredValue">
+          <span class="label">Valeur:</span>
+          <span class="value">{{ shipment()!.declaredValue }} FCFA</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Colis:</span>
+          <span class="value">{{ shipment()!.numberOfPackages }}</span>
+        </div>
+        <div class="info-row" *ngIf="shipment()!.description">
+          <span class="label">Description:</span>
+          <span class="value">{{ shipment()!.description }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'tracking' && timeline()">
+    <div class="timeline">
+      <div class="timeline-item" *ngFor="let event of timeline()!.timeline">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-header">
+            <span class="badge badge-{{ getStatusColor(event.status) }}">
+              {{ getStatusLabel(event.status) }}
+            </span>
+            <span class="timeline-date">{{ formatDate(event.timestamp) }}</span>
+          </div>
+          <div class="timeline-location">📍 {{ event.location }}, {{ event.country }}</div>
+          <div class="timeline-description" *ngIf="event.description">
+            {{ event.description }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loader" *ngIf="isLoading()">
+  <div class="spinner"></div>
+  <p>Chargement...</p>
+</div>

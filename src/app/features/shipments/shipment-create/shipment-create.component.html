@@ -1,0 +1,230 @@
+<div class="create-shipment-container">
+  <div class="page-header">
+    <div>
+      <h1>📦 Créer un nouveau colis</h1>
+      <p>Remplissez les informations du colis</p>
+    </div>
+    <button class="btn btn-secondary" routerLink="/shipments">
+      ← Retour
+    </button>
+  </div>
+
+  <form [formGroup]="shipmentForm" (ngSubmit)="onSubmit()">
+    <div class="form-grid">
+      <!-- Left Column -->
+      <div class="form-column">
+        <div class="form-section">
+          <h3>Expéditeur</h3>
+          
+          <div class="form-group">
+            <label for="senderName">Nom complet *</label>
+            <input 
+              type="text" 
+              id="senderName"
+              formControlName="senderName"
+              class="form-control"
+              [class.error]="isFieldInvalid('senderName')"
+              placeholder="John Doe">
+            <div class="error-message" *ngIf="isFieldInvalid('senderName')">
+              {{ getFieldError('senderName') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="senderPhone">Téléphone</label>
+            <input 
+              type="tel" 
+              id="senderPhone"
+              formControlName="senderPhone"
+              class="form-control"
+              placeholder="+86-13812345678">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Destinataire</h3>
+          
+          <div class="form-group">
+            <label for="receiverName">Nom complet *</label>
+            <input 
+              type="text" 
+              id="receiverName"
+              formControlName="receiverName"
+              class="form-control"
+              [class.error]="isFieldInvalid('receiverName')"
+              placeholder="Jane Smith">
+            <div class="error-message" *ngIf="isFieldInvalid('receiverName')">
+              {{ getFieldError('receiverName') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="receiverPhone">Téléphone *</label>
+            <input 
+              type="tel" 
+              id="receiverPhone"
+              formControlName="receiverPhone"
+              class="form-control"
+              [class.error]="isFieldInvalid('receiverPhone')"
+              placeholder="+237670123456">
+            <div class="error-message" *ngIf="isFieldInvalid('receiverPhone')">
+              {{ getFieldError('receiverPhone') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="receiverAddress">Adresse *</label>
+            <input 
+              type="text" 
+              id="receiverAddress"
+              formControlName="receiverAddress"
+              class="form-control"
+              [class.error]="isFieldInvalid('receiverAddress')"
+              placeholder="Akwa, Douala">
+            <div class="error-message" *ngIf="isFieldInvalid('receiverAddress')">
+              {{ getFieldError('receiverAddress') }}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="receiverCity">Ville</label>
+            <input 
+              type="text" 
+              id="receiverCity"
+              formControlName="receiverCity"
+              class="form-control"
+              placeholder="Douala">
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="form-column">
+        <div class="form-section">
+          <h3>Itinéraire</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="origin">Origine *</label>
+              <select 
+                id="origin"
+                formControlName="origin"
+                class="form-control">
+                <option *ngFor="let opt of originOptions" [value]="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="destination">Destination *</label>
+              <select 
+                id="destination"
+                formControlName="destination"
+                class="form-control">
+                <option *ngFor="let opt of destinationOptions" [value]="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>Détails du colis</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="weight">Poids (kg) *</label>
+              <input 
+                type="number" 
+                id="weight"
+                formControlName="weight"
+                class="form-control"
+                [class.error]="isFieldInvalid('weight')"
+                placeholder="5.5"
+                step="0.1">
+              <div class="error-message" *ngIf="isFieldInvalid('weight')">
+                {{ getFieldError('weight') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="volume">Volume (m³)</label>
+              <input 
+                type="number" 
+                id="volume"
+                formControlName="volume"
+                class="form-control"
+                placeholder="0.25"
+                step="0.01">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="declaredValue">Valeur déclarée (FCFA)</label>
+              <input 
+                type="number" 
+                id="declaredValue"
+                formControlName="declaredValue"
+                class="form-control"
+                placeholder="100000"
+                step="1000">
+            </div>
+
+            <div class="form-group">
+              <label for="numberOfPackages">Nombre de colis *</label>
+              <input 
+                type="number" 
+                id="numberOfPackages"
+                formControlName="numberOfPackages"
+                class="form-control"
+                placeholder="1"
+                min="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea 
+              id="description"
+              formControlName="description"
+              class="form-control"
+              rows="3"
+              placeholder="Description du contenu du colis"></textarea>
+          </div>
+        </div>
+
+        <!-- Cost Estimation -->
+        <div class="cost-estimation" *ngIf="estimatedCost()">
+          <div class="cost-label">Coût estimé</div>
+          <div class="cost-value">
+            {{ formatCurrency(estimatedCost()!) }}
+          </div>
+          <div class="cost-note">
+            * Prix indicatif, le montant final sera calculé lors de la facturation
+          </div>
+        </div>
+
+        <div class="cost-estimation" *ngIf="isCalculating()">
+          <div class="spinner-sm"></div>
+          Calcul en cours...
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" routerLink="/shipments">
+        Annuler
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading()">
+        <span *ngIf="!isLoading()">Créer le colis</span>
+        <span *ngIf="isLoading()">
+          <span class="spinner"></span> Création...
+        </span>
+      </button>
+    </div>
+  </form>
+</div>
